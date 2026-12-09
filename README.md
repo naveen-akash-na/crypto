@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # crypto
 
 A new Flutter project.
@@ -15,3 +16,6 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+=======
+# crypto
+>>>>>>> b57b2c1cf913ef2f6473d5d0d13606ad21d0a4e8
