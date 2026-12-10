@@ -1,3 +1,4 @@
+import 'package:crypto/colors/appColors.dart';
 import 'package:material_ui/material_ui.dart';
 
 class Home extends StatefulWidget {
@@ -15,7 +16,7 @@ class _HomeState extends State<Home> {
         child: Center(
           child: Text(
             'Welcome to Crypto App',
-            style: TextStyle(fontSize: 24),
+            style: TextStyle(fontSize: 24, color: Appcolors.appTheme),
           ),
         ),
       )
