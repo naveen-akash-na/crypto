@@ -1,0 +1,15 @@
+name: reusable_trading_chart
+description: Reusable interactive trading chart with the original chart controls, indicators, and drawing tools.
+version: 1.0.0
+publish_to: none
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_svg: ^2.1.0
+  get: ^4.7.2
+  shared_preferences: ^2.5.3
+flutter:
+  assets:
+    - assets/icons/
