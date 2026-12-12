@@ -39,7 +39,7 @@ class WatchlistScreen extends StatelessWidget {
         child: ListView.separated(
           physics: const AlwaysScrollableScrollPhysics(),
           itemCount: controller.coins.length,
-          separatorBuilder: (_, _) => const Divider(height: 1, indent: 66),
+          separatorBuilder: (_, _) => const SizedBox.shrink(),
           itemBuilder: (context, index) {
             final coin = controller.coins[index];
             return CoinTile(

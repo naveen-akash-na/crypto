@@ -95,7 +95,7 @@ class MyApp extends StatelessWidget {
         ),
       ),
     ),
-    themeMode: flutter.ThemeMode.system,
+    themeMode: flutter.ThemeMode.dark,
     builder: (context, child) =>
         SizeConfig.rebuild(() => child ?? const SizedBox.shrink()),
     home: const Home(),

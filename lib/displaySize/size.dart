@@ -23,7 +23,9 @@ class SizeConfig {
       ? viewportWidth * designUnitWidthFraction
       : 1.0;
   static double ui(num value) => value.toDouble() * responsiveScale;
-  static double font(num value) => ui(value);
+  // Text is scaled once through the app-wide MediaQuery in rebuild(). Keep
+  // this as the unscaled design size so TextScaler is not applied twice.
+  static double font(num value) => value.toDouble();
   // AutoSizeText 3 checks exact floating-point divisibility for min/step.
   // Explicit candidates keep one-design-unit fitting steps without that
   // assertion, including fractional original sizes and the exact minimum.
@@ -56,8 +58,18 @@ class SizeConfig {
 
   static Widget rebuild(Widget Function() builder) => Builder(
     builder: (context) {
-      bind(context);
-      return builder();
+      final mediaQuery = MediaQuery.of(context);
+      updateDimensions(mediaQuery);
+      final systemTextScale = mediaQuery.textScaler.scale(1);
+      return IconTheme(
+        data: IconThemeData(size: icon(24)),
+        child: MediaQuery(
+          data: mediaQuery.copyWith(
+            textScaler: TextScaler.linear(systemTextScale * responsiveScale),
+          ),
+          child: builder(),
+        ),
+      );
     },
   );
 

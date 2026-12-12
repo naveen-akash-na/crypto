@@ -11,12 +11,15 @@ class CoinDetailController extends GetxController {
   final String coinId;
   final details = <String, dynamic>{}.obs;
   final candles = <OhlcCandle>[].obs;
+  final fallbackChart = const PriceChart([]).obs;
+  final showingLineChart = false.obs;
   List<ChartCandle> chartCandles = const [];
   final loading = true.obs;
   final chartLoading = false.obs;
   final error = ''.obs;
   final chartError = ''.obs;
   final days = 7.obs;
+  final chartTimeframe = '4H'.obs;
   int _chartRequest = 0;
 
   @override
@@ -45,6 +48,18 @@ class CoinDetailController extends GetxController {
     await loadChart(days.value);
   }
 
+  Future<void> loadTimeframe(String timeframe) {
+    final range = switch (timeframe) {
+      '1m' || '5m' || '15m' || '1H' => 1,
+      '4H' || '1W' => 7,
+      '1M' => 30,
+      '1Y' => 365,
+      _ => 7,
+    };
+    chartTimeframe.value = timeframe;
+    return loadChart(range);
+  }
+
   Future<void> loadChart(int range) async {
     final request = ++_chartRequest;
     days.value = range;
@@ -52,6 +67,33 @@ class CoinDetailController extends GetxController {
     try {
       final response = await repository.ohlc(coinId, range);
       if (request != _chartRequest) return;
+      if (response.length < 2) {
+        try {
+          final historical = await repository.chart(coinId, range);
+          if (request != _chartRequest) return;
+          if (historical.points.length > 1) {
+            fallbackChart.value = historical;
+            chartCandles = historical.points
+                .map(
+                  (point) => ChartCandle(
+                    time: point.time,
+                    open: point.price,
+                    high: point.price,
+                    low: point.price,
+                    close: point.price,
+                  ),
+                )
+                .toList(growable: false);
+            showingLineChart.value = false;
+            candles.assignAll(response);
+            chartError.value = '';
+            return;
+          }
+        } catch (_) {
+          // Fall through to the available candles or the existing empty state.
+        }
+      }
+      showingLineChart.value = false;
       candles.assignAll(response);
       chartCandles = response
           .map(

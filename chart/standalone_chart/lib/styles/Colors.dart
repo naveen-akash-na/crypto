@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 
 class Appcolor {
   static final RxBool darkModeEnabled = false.obs;
-  static const red = Color(0xffF5282F);
+  static const red = Color.fromARGB(255, 245, 87, 87);
   static const selectedFilterBlue = Color(0xff124bff);
   static const check = Color(0xff020202);
   static Color get black =>

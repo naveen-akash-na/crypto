@@ -4,6 +4,8 @@ import 'package:get/get.dart';
 import 'controllers/marketController.dart';
 import 'controllers/statisticsController.dart';
 import 'controllers/watchlistController.dart';
+import 'displaySize/size.dart';
+import 'colors/appColors.dart';
 import 'screens/market/marketScreen.dart';
 import 'screens/statistics/statisticsScreen.dart';
 import 'screens/watchlist/watchlistScreen.dart';
@@ -25,9 +27,22 @@ class _HomeState extends State<Home> {
   ];
   @override
   Widget build(BuildContext context) {
+    SizeConfig.bind(context);
     return Scaffold(
+      backgroundColor: Appcolors.background,
       appBar: AppBar(
-        title: Text(_tabTitle(selectedIndex)),
+        backgroundColor: Appcolors.background,
+        foregroundColor: Appcolors.primaryText,
+        title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                _tabTitle(selectedIndex),
+                style: TextStyle(fontSize: SizeConfig.font(20)),
+              ),
+            ],
+        ),
         actions: [
           IconButton(
             tooltip: AppStrings.text('navigation.refresh'),
@@ -40,7 +55,7 @@ class _HomeState extends State<Home> {
                 Get.find<WatchlistController>().refreshCoins();
               }
             },
-            icon: const Icon(Icons.refresh),
+            icon: Icon(Icons.refresh, size: SizeConfig.icon(24)),
           ),
         ],
       ),
@@ -48,19 +63,29 @@ class _HomeState extends State<Home> {
         child: IndexedStack(index: selectedIndex, children: screens),
       ),
       bottomNavigationBar: NavigationBar(
+        backgroundColor: Appcolors.background,
+        indicatorColor: Appcolors.appTheme.withValues(alpha: 0.20),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => TextStyle(
+            color: states.contains(WidgetState.selected)
+                ? Appcolors.primaryText
+                : Appcolors.secondaryText,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         selectedIndex: selectedIndex,
         onDestinationSelected: (index) => setState(() => selectedIndex = index),
         destinations: [
           NavigationDestination(
-            icon: Icon(Icons.show_chart),
+            icon: Icon(Icons.show_chart, size: SizeConfig.icon(24)),
             label: AppStrings.text('navigation.markets'),
           ),
           NavigationDestination(
-            icon: Icon(Icons.insights_outlined),
+            icon: Icon(Icons.insights_outlined, size: SizeConfig.icon(24)),
             label: AppStrings.text('navigation.statistics'),
           ),
           NavigationDestination(
-            icon: Icon(Icons.bookmark_border),
+            icon: Icon(Icons.bookmark_border, size: SizeConfig.icon(24)),
             label: AppStrings.text('navigation.watchlist'),
           ),
         ],

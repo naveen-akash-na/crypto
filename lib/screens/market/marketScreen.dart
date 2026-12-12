@@ -43,29 +43,47 @@ class _MarketScreenState extends State<MarketScreen> {
     SizeConfig.bind(context);
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+        Container(
+          height: SizeConfig.widgetHeight(45),
+          padding: EdgeInsets.symmetric(horizontal: SizeConfig.spacing(10)),
           child: TextField(
+            textAlignVertical: TextAlignVertical.center,
             controller: controller.searchController,
             onChanged: controller.onSearch,
+            onTapOutside: (event) {
+              FocusManager.instance.primaryFocus?.unfocus();
+            },
+            style: TextStyle(
+              fontSize: SizeConfig.font(14),
+              color: Appcolors.primaryText,
+            ),
             decoration: InputDecoration(
+              isDense: true,
               hintText: AppStrings.text('market.searchHint'),
-              prefixIcon: const Icon(Icons.search),
+              hintStyle: TextStyle(
+                fontSize: SizeConfig.font(14),
+                color: Appcolors.secondaryText,
+              ),
+              prefixIcon: Icon(
+                Icons.search,
+                size: SizeConfig.icon(22),
+                color: Appcolors.secondaryText,
+              ),
               filled: true,
-              fillColor: Appcolors.cardFor(context),
+              fillColor: Appcolors.background,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(SizeConfig.ui(14)),
-                borderSide: BorderSide.none,
+                borderRadius: BorderRadius.circular(SizeConfig.ui(10)),
+                borderSide: BorderSide(color: Appcolors.border),
               ),
             ),
           ),
         ),
-        SizedBox(height: SizeConfig.spacing(2)),
+        SizedBox(height: SizeConfig.spacing(5)),
         SizedBox(
-          height: 46,
+          height: SizeConfig.widgetHeight(46),
           child: ListView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: EdgeInsets.symmetric(horizontal: SizeConfig.spacing(12)),
             children: [
               Obx(
                 () => _filterChip(
@@ -86,6 +104,7 @@ class _MarketScreenState extends State<MarketScreen> {
                 ),
               ),
               PopupMenuButton<MarketSort>(
+                color: Appcolors.card,
                 initialValue: controller.sort.value,
                 onSelected: controller.setSort,
                 itemBuilder: (_) => [
@@ -110,14 +129,28 @@ class _MarketScreenState extends State<MarketScreen> {
                     child: Text(AppStrings.text('market.sortChange')),
                   ),
                 ],
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12),
-                  child: Row(
-                    children: [
-                      Icon(Icons.sort, size: 18),
-                      Text('  ${AppStrings.text('market.sort')}'),
-                    ],
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: SizeConfig.spacing(12),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.sort,
+                            size: SizeConfig.icon(18),
+                            color: Appcolors.secondaryText,
+                          ),
+                          Text(
+                            '  ${AppStrings.text('market.sort')}',
+                            style: TextStyle(color: Appcolors.primaryText),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -159,21 +192,22 @@ class _MarketScreenState extends State<MarketScreen> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 itemCount:
                     items.length + (controller.loadingMore.value ? 1 : 0),
-                separatorBuilder: (_, _) =>
-                    const Divider(height: 1, indent: 66),
+                separatorBuilder: (_, _) => const SizedBox.shrink(),
                 itemBuilder: (context, index) {
                   if (index == items.length) {
-                    return const Padding(
-                      padding: EdgeInsets.all(18),
+                    return Padding(
+                      padding: EdgeInsets.all(SizeConfig.spacing(18)),
                       child: Center(child: CircularProgressIndicator()),
                     );
                   }
                   final coin = items[index];
-                  return CoinTile(
-                    coin: coin,
-                    isSaved: saved.ids.contains(coin.id),
-                    onWatch: () => saved.toggle(coin.id),
-                    onTap: () => Get.to(() => CoinDetailScreen(coin: coin)),
+                  return Obx(
+                    () => CoinTile(
+                      coin: coin,
+                      isSaved: saved.ids.contains(coin.id),
+                      onWatch: () => saved.toggle(coin.id),
+                      onTap: () => Get.to(() => CoinDetailScreen(coin: coin)),
+                    ),
                   );
                 },
               ),
@@ -184,7 +218,7 @@ class _MarketScreenState extends State<MarketScreen> {
           () =>
               controller.error.value.isNotEmpty && controller.visible.isNotEmpty
               ? Padding(
-                  padding: const EdgeInsets.all(8),
+                  padding: EdgeInsets.all(SizeConfig.spacing(8)),
                   child: Text(
                     AppStrings.text(
                       'market.refreshIssue',
@@ -200,11 +234,20 @@ class _MarketScreenState extends State<MarketScreen> {
   }
 
   Widget _filterChip(String label, MarketFilter filter) => Padding(
-    padding: const EdgeInsets.only(right: 8),
+    padding: EdgeInsets.only(right: SizeConfig.spacing(8)),
     child: ChoiceChip(
       label: Text(label),
       selected: controller.filter.value == filter,
       onSelected: (_) => controller.setFilter(filter),
+      showCheckmark: false,
+      selectedColor: Appcolors.appTheme,
+      backgroundColor: Appcolors.card,
+      labelStyle: TextStyle(
+        color: controller.filter.value == filter
+            ? Colors.white
+            : Appcolors.secondaryText,
+      ),
+      side: BorderSide(color: Appcolors.border),
     ),
   );
 }

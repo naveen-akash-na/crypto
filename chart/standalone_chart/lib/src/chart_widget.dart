@@ -36,8 +36,10 @@ class ReusableTradingChart extends StatefulWidget {
     required this.candles,
     this.digits = 5,
     this.timeframe = '15m',
+    this.currentPrice,
     this.indicators = const [],
     this.settings = const {},
+    this.settingsAccentColor,
     this.showToolbar = true,
     this.showDrawingToolbar = true,
     this.fullscreen = false,
@@ -57,8 +59,10 @@ class ReusableTradingChart extends StatefulWidget {
   final List<ChartCandle> candles;
   final int digits;
   final String timeframe;
+  final double? currentPrice;
   final List<String> indicators;
   final Map<String, Object> settings;
+  final Color? settingsAccentColor;
   final bool showToolbar, showDrawingToolbar, fullscreen, restoreSettings;
   final String settingsKey;
   final ValueChanged<String>? onTimeframeChanged;
@@ -109,6 +113,7 @@ class _ReusableTradingChartState extends State<ReusableTradingChart> {
       widget.digits,
       widget.candles.map((item) => item.toChartBar()).toList(growable: false),
     );
+    _controller.setExternalPrice(widget.currentPrice);
   }
 
   @override
@@ -124,14 +129,18 @@ class _ReusableTradingChartState extends State<ReusableTradingChart> {
   @override
   void didUpdateWidget(covariant ReusableTradingChart oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.symbol != widget.symbol ||
+    final candlesChanged = oldWidget.symbol != widget.symbol ||
         oldWidget.digits != widget.digits ||
-        !identical(oldWidget.candles, widget.candles)) {
+        !identical(oldWidget.candles, widget.candles);
+    if (candlesChanged) {
       _controller.setExternalData(
         widget.symbol,
         widget.digits,
         widget.candles.map((item) => item.toChartBar()).toList(growable: false),
       );
+    }
+    if (candlesChanged || oldWidget.currentPrice != widget.currentPrice) {
+      _controller.setExternalPrice(widget.currentPrice);
     }
     if (oldWidget.historyPageRevision != widget.historyPageRevision) {
       _controller.completeExternalHistoryPage(
@@ -165,6 +174,7 @@ class _ReusableTradingChartState extends State<ReusableTradingChart> {
       scope: ChartIndicatorScope.standalone,
       showToolbar: widget.showToolbar,
       showDrawingToolbar: widget.showDrawingToolbar,
+      settingsAccentColor: widget.settingsAccentColor,
       fullscreen: widget.fullscreen,
       onFullscreen: widget.onFullscreen,
       onIntervalChanged: (value) {

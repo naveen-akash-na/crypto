@@ -28,8 +28,8 @@ class CoinTile extends StatelessWidget {
       onTap: onTap,
       child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: SizeConfig.spacing(compact ? 12 : 16),
-          vertical: SizeConfig.spacing(compact ? 10 : 12),
+          horizontal: SizeConfig.spacing(10),
+          vertical: SizeConfig.spacing(10),
         ),
         child: Row(
           children: [
@@ -83,7 +83,7 @@ class CoinTile extends StatelessWidget {
               ),
             SizedBox(width: SizeConfig.spacing(compact ? 6 : 10)),
             SizedBox(
-              width: compact ? 82 : 98,
+              width: SizeConfig.ui(compact ? 82 : 98),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -94,6 +94,7 @@ class CoinTile extends StatelessWidget {
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: SizeConfig.font(13),
+                      color: Appcolors.primaryTextFor(context),
                     ),
                   ),
                   Text(
@@ -107,7 +108,10 @@ class CoinTile extends StatelessWidget {
               ),
             ),
             IconButton(
-              constraints: BoxConstraints(minWidth: compact ? 36 : 48),
+              alignment: Alignment.centerRight,
+              constraints: BoxConstraints(
+                minWidth: SizeConfig.ui(30),
+              ),
               padding: EdgeInsets.zero,
               tooltip: AppStrings.text(
                 isSaved ? 'watchlist.remove' : 'watchlist.add',

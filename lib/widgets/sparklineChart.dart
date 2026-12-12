@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../colors/appColors.dart';
+import '../displaySize/size.dart';
 
 class SparklineChart extends StatelessWidget {
   const SparklineChart({
@@ -13,13 +14,16 @@ class SparklineChart extends StatelessWidget {
   final bool positive;
   @override
   Widget build(BuildContext context) {
-    if (values.length < 2) return const SizedBox(width: 72, height: 30);
+    SizeConfig.bind(context);
+    if (values.length < 2) {
+      return SizedBox(width: SizeConfig.ui(72), height: SizeConfig.ui(30));
+    }
     final low = values.reduce((a, b) => a < b ? a : b),
         high = values.reduce((a, b) => a > b ? a : b);
     final span = high - low;
     return SizedBox(
-      width: 72,
-      height: 32,
+      width: SizeConfig.ui(72),
+      height: SizeConfig.ui(32),
       child: LineChart(
         LineChartData(
           minY: low - span * .1,

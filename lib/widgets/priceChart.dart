@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../colors/appColors.dart';
+import '../displaySize/size.dart';
 import '../models/chartModel.dart';
 import '../utils/appStrings.dart';
 
@@ -11,6 +12,7 @@ class PriceChartWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    SizeConfig.bind(context);
     final values = chart.points;
     if (values.length < 2) {
       return Center(child: Text(AppStrings.text('chart.noHistoricalPrices')));
@@ -44,7 +46,7 @@ class PriceChartWidget extends StatelessWidget {
         ),
         borderData: FlBorderData(show: false),
         lineTouchData: LineTouchData(
-          touchSpotThreshold: 18,
+          touchSpotThreshold: SizeConfig.ui(18),
           getTouchedSpotIndicator: (bar, indexes) => indexes
               .map(
                 (_) => TouchedSpotIndicatorData(
@@ -53,7 +55,7 @@ class PriceChartWidget extends StatelessWidget {
                     show: true,
                     getDotPainter: (spot, percent, barData, index) =>
                         FlDotCirclePainter(
-                          radius: 4,
+                          radius: SizeConfig.ui(4),
                           color: color,
                           strokeWidth: 2,
                           strokeColor: Colors.white,
@@ -71,7 +73,10 @@ class PriceChartWidget extends StatelessWidget {
                   '${point.time.day}/${point.time.month} ${point.time.hour.toString().padLeft(2, '0')}:${point.time.minute.toString().padLeft(2, '0')}';
               return LineTooltipItem(
                 '\$${spot.y.toStringAsFixed(2)}\n$date',
-                const TextStyle(color: Colors.white, fontSize: 11),
+                TextStyle(
+                  color: Colors.white,
+                  fontSize: SizeConfig.font(11),
+                ),
               );
             }).toList(),
           ),
@@ -85,7 +90,7 @@ class PriceChartWidget extends StatelessWidget {
                 .toList(),
             isCurved: true,
             color: color,
-            barWidth: 2.6,
+            barWidth: SizeConfig.ui(2.6),
             dotData: const FlDotData(show: false),
             belowBarData: BarAreaData(
               show: true,

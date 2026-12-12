@@ -309,6 +309,16 @@ class NativeChartController extends ChangeNotifier
           370 * 86400);
   }
 
+  /// Sets the latest quote from the embedding app for the live price marker.
+  /// Historical candle values remain unchanged.
+  void setExternalPrice(double? value) {
+    if (_disposed) return;
+    final price = value != null && value.isFinite && value > 0 ? value : null;
+    if (bid == price) return;
+    bid = price;
+    notifyListeners();
+  }
+
   /// Replaces the candle series when data is owned by the embedding app.
   void setExternalData(String name, int precision, List<ChartBar> values) {
     if (_disposed) return;

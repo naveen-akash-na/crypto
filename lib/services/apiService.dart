@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:get/get.dart' hide Response;
 
 import '../constants/apiConstants.dart';
 import '../utils/appStrings.dart';
@@ -15,11 +16,19 @@ class ApiService {
       );
 
   final Dio dio;
+  final coinPaprikaUsed = false.obs;
   CancelToken? _activeChartRequest;
+
+  void _recordProvider(Response<dynamic> response) {
+    if (response.headers.value('x-market-data-provider') == 'coinpaprika') {
+      coinPaprikaUsed.value = true;
+    }
+  }
 
   Future<dynamic> get(String path, {Map<String, dynamic>? query}) async {
     try {
       final response = await dio.get<dynamic>(path, queryParameters: query);
+      _recordProvider(response);
       final body = response.data;
       if (body is Map && body['error'] != null) {
         throw Exception('${body['error']}');
@@ -60,6 +69,7 @@ class ApiService {
         queryParameters: {'days': days},
         cancelToken: token,
       );
+      _recordProvider(response);
       final body = response.data;
       if (body is Map && body['error'] != null) {
         throw Exception('${body['error']}');

@@ -1,5 +1,6 @@
 {
   "app.title": "Crypto Market Research",
+  "data.coinPaprikaAttribution": "Powered by CoinPaprika",
   "navigation.markets": "Markets",
   "navigation.statistics": "Statistics",
   "navigation.watchlist": "Watchlist",
@@ -62,6 +63,8 @@
   "coin.noDescription": "No description is available for this cryptocurrency.",
   "coin.noCandleData": "No candle data is available for this period.",
   "chart.noHistoricalPrices": "No historical prices for this period.",
+  "chart.priceChart": "Price chart",
+  "chart.rangeLabel": "Range",
   "chart.range1d": "1D",
   "chart.range7d": "7D",
   "chart.range1m": "1M",

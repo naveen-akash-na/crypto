@@ -36,13 +36,13 @@ class StatisticsScreen extends StatelessWidget {
       return RefreshIndicator(
         onRefresh: controller.load,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          // padding: EdgeInsets.all(SizeConfig.spacing(5)),
           children: [
             if (controller.isPartial.value)
               Card(
                 color: Appcolors.cardFor(context),
                 child: Padding(
-                  padding: const EdgeInsets.all(14),
+                  padding: EdgeInsets.all(SizeConfig.spacing(14)),
                   child: Text(
                     AppStrings.text(
                       'statistics.partialData',
@@ -54,120 +54,136 @@ class StatisticsScreen extends StatelessWidget {
                   ),
                 ),
               ),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                _stat(
-                  context,
-                  AppStrings.text(
-                    controller.isPartial.value
-                        ? 'statistics.loadedMarketCap'
-                        : 'statistics.totalMarketCap',
+            Center(
+              child: Wrap(
+                spacing: SizeConfig.spacing(0),
+                runSpacing: SizeConfig.spacing(0),
+                children: [
+                  _stat(
+                    context,
+                    AppStrings.text(
+                      controller.isPartial.value
+                          ? 'statistics.loadedMarketCap'
+                          : 'statistics.totalMarketCap',
+                    ),
+                    compactNumber(summary.marketCap),
+                    AppStrings.text(
+                      'statistics.change24h',
+                      values: {'change': percentText(summary.change)},
+                    ),
+                    summary.change >= 0,
                   ),
-                  compactNumber(summary.marketCap),
-                  AppStrings.text(
-                    'statistics.change24h',
-                    values: {'change': percentText(summary.change)},
+                  _stat(
+                    context,
+                    AppStrings.text(
+                      controller.isPartial.value
+                          ? 'statistics.loadedVolumeTitle'
+                          : 'statistics.volume24h',
+                    ),
+                    compactNumber(summary.volume),
+                    AppStrings.text(
+                      controller.isPartial.value
+                          ? 'statistics.loadedVolume'
+                          : 'statistics.globalVolume',
+                    ),
+                    true,
                   ),
-                  summary.change >= 0,
-                ),
-                _stat(
-                  context,
-                  AppStrings.text(
-                    controller.isPartial.value
-                        ? 'statistics.loadedVolumeTitle'
-                        : 'statistics.volume24h',
+                  _stat(
+                    context,
+                    AppStrings.text('statistics.trackedAssets'),
+                    numberFormatCompact(summary.activeCoins),
+                    AppStrings.text(
+                      controller.isPartial.value
+                          ? 'statistics.loadedCoins'
+                          : 'statistics.activeCryptocurrencies',
+                    ),
+                    true,
                   ),
-                  compactNumber(summary.volume),
-                  AppStrings.text(
-                    controller.isPartial.value
-                        ? 'statistics.loadedVolume'
-                        : 'statistics.globalVolume',
+                  _stat(
+                    context,
+                    AppStrings.text('statistics.bitcoinDominance'),
+                    '${(summary.dominance['btc'] ?? 0).toStringAsFixed(1)}%',
+                    AppStrings.text(
+                      controller.isPartial.value
+                          ? 'statistics.shareLoadedMarketCap'
+                          : 'statistics.shareMarketCap',
+                    ),
+                    true,
                   ),
-                  true,
-                ),
-                _stat(
-                  context,
-                  AppStrings.text('statistics.trackedAssets'),
-                  numberFormatCompact(summary.activeCoins),
-                  AppStrings.text(
-                    controller.isPartial.value
-                        ? 'statistics.loadedCoins'
-                        : 'statistics.activeCryptocurrencies',
-                  ),
-                  true,
-                ),
-                _stat(
-                  context,
-                  AppStrings.text('statistics.bitcoinDominance'),
-                  '${(summary.dominance['btc'] ?? 0).toStringAsFixed(1)}%',
-                  AppStrings.text(
-                    controller.isPartial.value
-                        ? 'statistics.shareLoadedMarketCap'
-                        : 'statistics.shareMarketCap',
-                  ),
-                  true,
-                ),
-              ],
+                ],
+              ),
             ),
-            const SizedBox(height: 16),
-            Card(
-              color: Appcolors.cardFor(context),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      AppStrings.text(
-                        controller.isPartial.value
-                            ? 'statistics.loadedDominance'
-                            : 'statistics.marketDominance',
+            Container(
+              margin: EdgeInsets.symmetric(horizontal: SizeConfig.spacing(5)),
+              child: Card(
+                color: Appcolors.cardFor(context),
+                child: Padding(
+                  padding: EdgeInsets.all(SizeConfig.spacing(10)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        AppStrings.text(
+                          controller.isPartial.value
+                              ? 'statistics.loadedDominance'
+                              : 'statistics.marketDominance',
+                        ),
+                        style: TextStyle(
+                          fontSize: SizeConfig.font(17),
+                          fontWeight: FontWeight.bold,
+                          color: Appcolors.primaryTextFor(context),
+                        ),
                       ),
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                        color: Appcolors.primaryTextFor(context),
+                      SizedBox(height: SizeConfig.spacing(18)),
+                      SizedBox(
+                        height: SizeConfig.widgetHeight(220),
+                        child: _dominance(summary.dominance),
                       ),
-                    ),
-                    const SizedBox(height: 18),
-                    SizedBox(height: 190, child: _dominance(summary.dominance)),
-                    const SizedBox(height: 8),
-                    Text(
-                      AppStrings.text(
-                        controller.isPartial.value
-                            ? 'statistics.loadedDominanceLegend'
-                            : 'statistics.dominanceLegend',
-                        values: {
-                          'eth': (summary.dominance['eth'] ?? 0)
-                              .toStringAsFixed(1),
-                          'other':
-                              (100 -
-                                      (summary.dominance['btc'] ?? 0) -
-                                      (summary.dominance['eth'] ?? 0))
-                                  .clamp(0, 100)
-                                  .toStringAsFixed(1),
-                        },
+                      SizedBox(height: SizeConfig.spacing(8)),
+                      Text(
+                        AppStrings.text(
+                          controller.isPartial.value
+                              ? 'statistics.loadedDominanceLegend'
+                              : 'statistics.dominanceLegend',
+                          values: {
+                            'eth': (summary.dominance['eth'] ?? 0)
+                                .toStringAsFixed(1),
+                            'other':
+                                (100 -
+                                        (summary.dominance['btc'] ?? 0) -
+                                        (summary.dominance['eth'] ?? 0))
+                                    .clamp(0, 100)
+                                    .toStringAsFixed(1),
+                          },
+                        ),
+                        style: TextStyle(
+                          color: Appcolors.secondaryTextFor(context),
+                        ),
                       ),
-                      style: TextStyle(
-                        color: Appcolors.secondaryTextFor(context),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
             Padding(
-              padding: EdgeInsets.fromLTRB(2, 18, 2, 8),
+              padding: EdgeInsets.fromLTRB(
+                SizeConfig.spacing(10),
+                SizeConfig.spacing(5),
+                SizeConfig.spacing(2),
+                SizeConfig.spacing(8),
+              ),
               child: Text(
                 AppStrings.text('statistics.trending'),
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  fontSize: SizeConfig.font(18),
+                  fontWeight: FontWeight.bold,
+                  color: Appcolors.primaryText
+                ),
               ),
             ),
             if (controller.trending.isEmpty)
               SizedBox(
-                height: 90,
+                height: SizeConfig.widgetHeight(90),
                 child: EmptyWidget(
                   message: AppStrings.text('statistics.trendingUnavailable'),
                 ),
@@ -195,11 +211,11 @@ class StatisticsScreen extends StatelessWidget {
     String caption,
     bool positive,
   ) => SizedBox(
-    width: (MediaQuery.sizeOf(context).width - 42) / 2,
+    width: (MediaQuery.sizeOf(context).width - SizeConfig.ui(10)) / 2,
     child: Card(
       color: Appcolors.cardFor(context),
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: EdgeInsets.all(SizeConfig.spacing(14)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -207,26 +223,26 @@ class StatisticsScreen extends StatelessWidget {
               title,
               style: TextStyle(
                 color: Appcolors.secondaryTextFor(context),
-                fontSize: 12,
+                fontSize: SizeConfig.font(12),
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: SizeConfig.spacing(8)),
             Text(
               value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                fontSize: 18,
+                fontSize: SizeConfig.font(18),
                 color: Appcolors.primaryTextFor(context),
               ),
             ),
-            const SizedBox(height: 5),
+            SizedBox(height: SizeConfig.spacing(5)),
             Text(
               caption,
               maxLines: 2,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: SizeConfig.font(11),
                 color: positive ? Appcolors.positive : Appcolors.negative,
               ),
             ),
@@ -246,17 +262,17 @@ class StatisticsScreen extends StatelessWidget {
     }
     return PieChart(
       PieChartData(
-        centerSpaceRadius: 48,
-        sectionsSpace: 3,
+        centerSpaceRadius: SizeConfig.ui(48),
+        sectionsSpace: SizeConfig.ui(3),
         sections: [
           PieChartSectionData(
             value: btc,
             color: Appcolors.appTheme,
             title: 'BTC\n${btc.toStringAsFixed(1)}%',
-            radius: 58,
-            titleStyle: const TextStyle(
+            radius: SizeConfig.ui(58),
+            titleStyle: TextStyle(
               color: Colors.white,
-              fontSize: 10,
+              fontSize: SizeConfig.font(10),
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -264,10 +280,10 @@ class StatisticsScreen extends StatelessWidget {
             value: eth,
             color: Appcolors.positive,
             title: 'ETH\n${eth.toStringAsFixed(1)}%',
-            radius: 58,
-            titleStyle: const TextStyle(
+            radius: SizeConfig.ui(58),
+            titleStyle: TextStyle(
               color: Colors.white,
-              fontSize: 10,
+              fontSize: SizeConfig.font(10),
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -275,8 +291,11 @@ class StatisticsScreen extends StatelessWidget {
             value: other,
             color: const Color(0xFFB3B7C5),
             title: AppStrings.text('statistics.other'),
-            radius: 58,
-            titleStyle: const TextStyle(color: Colors.white, fontSize: 10),
+            radius: SizeConfig.ui(58),
+            titleStyle: TextStyle(
+              color: Colors.white,
+              fontSize: SizeConfig.font(10),
+            ),
           ),
         ],
       ),
