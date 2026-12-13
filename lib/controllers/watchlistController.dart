@@ -13,7 +13,6 @@ class WatchlistController extends GetxController {
   final coins = <Coin>[].obs;
   final loading = false.obs;
   final error = ''.obs;
-  final serverOffline = false.obs;
 
   @override
   void onInit() {
@@ -49,14 +48,12 @@ class WatchlistController extends GetxController {
     if (ids.isEmpty) {
       coins.clear();
       error.value = '';
-      serverOffline.value = false;
       return;
     }
     loading.value = true;
     try {
       final response = await repository.coins(ids: ids.toList());
       coins.assignAll(response);
-      serverOffline.value = false;
       error.value = '';
       try {
         await storage.mergeMarketCoins(response);
@@ -64,7 +61,6 @@ class WatchlistController extends GetxController {
         // Keep live watchlist data if local persistence fails.
       }
     } catch (e) {
-      serverOffline.value = true;
       if (coins.isEmpty) {
         final cached = await storage.loadMarketCoins();
         coins.assignAll(cached.where((coin) => ids.contains(coin.id)));

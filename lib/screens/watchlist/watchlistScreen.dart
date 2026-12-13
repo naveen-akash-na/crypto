@@ -7,7 +7,6 @@ import '../../widgets/coinTile.dart';
 import '../../widgets/emptyWidget.dart';
 import '../../widgets/errorWidget.dart';
 import '../../widgets/loadingWidget.dart';
-import '../../widgets/offlineStatus.dart';
 import '../coinDetails/coinDetailScreen.dart';
 import '../../utils/appStrings.dart';
 
@@ -37,7 +36,6 @@ class WatchlistScreen extends StatelessWidget {
       }
       return Column(
         children: [
-          // OfflineStatus(isOffline: controller.serverOffline),
           Expanded(
             child: RefreshIndicator(
               onRefresh: controller.refreshCoins,

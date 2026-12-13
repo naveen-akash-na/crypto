@@ -28,7 +28,6 @@ class MarketController extends GetxController with WidgetsBindingObserver {
   final loading = false.obs;
   final loadingMore = false.obs;
   final error = ''.obs;
-  final serverOffline = false.obs;
   final query = ''.obs;
   final filter = MarketFilter.all.obs;
   final sort = MarketSort.rank.obs;
@@ -102,10 +101,8 @@ class MarketController extends GetxController with WidgetsBindingObserver {
       loading.value = true;
       try {
         visible.assignAll(await repository.search(value.trim()));
-        serverOffline.value = false;
         error.value = '';
       } catch (e) {
-        serverOffline.value = true;
         final term = value.trim().toLowerCase();
         visible.assignAll(
           coins.where((coin) =>
@@ -142,7 +139,6 @@ class MarketController extends GetxController with WidgetsBindingObserver {
       }
       page++;
       error.value = '';
-      serverOffline.value = false;
       _apply();
       try {
         await storage?.mergeMarketCoins(coins);
@@ -150,7 +146,6 @@ class MarketController extends GetxController with WidgetsBindingObserver {
         // Keep the live data if writing the offline snapshot fails.
       }
     } catch (e) {
-      serverOffline.value = true;
       hasMore = false;
       error.value = '$e'.replaceFirst('Exception: ', '');
     } finally {

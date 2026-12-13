@@ -9,7 +9,6 @@ import '../../widgets/coinTile.dart';
 import '../../widgets/emptyWidget.dart';
 import '../../widgets/errorWidget.dart';
 import '../../widgets/loadingWidget.dart';
-import '../../widgets/offlineStatus.dart';
 import '../coinDetails/coinDetailScreen.dart';
 import '../../utils/appStrings.dart';
 
@@ -79,7 +78,6 @@ class _MarketScreenState extends State<MarketScreen> {
             ),
           ),
         ),
-        // OfflineStatus(isOffline: controller.serverOffline),
         SizedBox(height: SizeConfig.spacing(5)),
         SizedBox(
           height: SizeConfig.widgetHeight(46),
