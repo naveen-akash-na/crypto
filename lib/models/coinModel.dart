@@ -23,6 +23,18 @@ class Coin {
   final double volume;
   final List<double> sparkline;
 
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'symbol': symbol,
+    'image': image,
+    'market_cap_rank': rank,
+    'current_price': price,
+    'price_change_percentage_24h': change24h,
+    'market_cap': marketCap,
+    'total_volume': volume,
+    'sparkline_in_7d': {'price': sparkline},
+  };
   factory Coin.fromJson(Map<String, dynamic> json) {
     double number(Object? value) => value is num ? value.toDouble() : 0;
     final spark = json['sparkline_in_7d'];

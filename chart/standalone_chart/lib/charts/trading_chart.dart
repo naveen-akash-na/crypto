@@ -4799,19 +4799,19 @@ Future<void> showNativeChartSettings(
                           }
                         }),
                       SizedBox(height: SizeConfig.ui(18)),
-                      SizedBox(
-                          height: SizeConfig.ui(42),
-                          child: _optionTile(
-                              Language.t(
-                                  'resetSettings', 'Reset chart settings'),
-                              false, () {
-                            if (c.closed) return;
-                            c.resetSettings();
-                            for (final entry in chartDefaults.entries) {
-                              onChanged?.call(entry.key, entry.value);
-                            }
-                            refresh(() {});
-                          })),
+                      // SizedBox(
+                      //     height: SizeConfig.ui(42),
+                      //     child: _optionTile(
+                      //         Language.t(
+                      //             'resetSettings', 'Reset chart settings'),
+                      //         false, () {
+                      //       if (c.closed) return;
+                      //       c.resetSettings();
+                      //       for (final entry in chartDefaults.entries) {
+                      //         onChanged?.call(entry.key, entry.value);
+                      //       }
+                      //       refresh(() {});
+                      //     })),
                     ])),
               ]);
         }),

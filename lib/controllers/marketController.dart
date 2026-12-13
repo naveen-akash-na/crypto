@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import '../constants/apiConstants.dart';
 import '../models/coinModel.dart';
 import '../repositories/cryptoRepository.dart';
+import '../services/storageService.dart';
 
 enum MarketFilter { all, gainers, losers }
 
@@ -14,10 +15,12 @@ enum MarketSort { rank, price, marketCap, volume, change }
 class MarketController extends GetxController with WidgetsBindingObserver {
   MarketController(
     this.repository, {
+    this.storage,
     this.autoLoad = true,
     this.enableRefresh = true,
   });
   final CryptoRepository repository;
+  final StorageService? storage;
   final bool autoLoad;
   final bool enableRefresh;
   final coins = <Coin>[].obs;
@@ -25,10 +28,11 @@ class MarketController extends GetxController with WidgetsBindingObserver {
   final loading = false.obs;
   final loadingMore = false.obs;
   final error = ''.obs;
+  final serverOffline = false.obs;
   final query = ''.obs;
   final filter = MarketFilter.all.obs;
   final sort = MarketSort.rank.obs;
-  final ascending = false.obs;
+  final ascending = true.obs;
   final searchController = TextEditingController();
   Timer? _debounce;
   Timer? _refreshTimer;
@@ -40,7 +44,7 @@ class MarketController extends GetxController with WidgetsBindingObserver {
     super.onInit();
     WidgetsBinding.instance.addObserver(this);
     if (enableRefresh) _startRefresh();
-    if (autoLoad) load();
+    if (autoLoad) unawaited(_restoreCacheAndLoad());
   }
 
   @override
@@ -63,6 +67,22 @@ class MarketController extends GetxController with WidgetsBindingObserver {
     }
   }
 
+  Future<void> _restoreCacheAndLoad() async {
+    loading.value = true;
+    try {
+      final cached = await storage?.loadMarketCoins() ?? const <Coin>[];
+      if (cached.isNotEmpty) {
+        coins.assignAll(cached);
+        _apply();
+      }
+    } catch (_) {
+      // Ignore a damaged or unavailable local cache and try the server.
+    } finally {
+      loading.value = false;
+    }
+    await load(reset: true);
+  }
+
   void _startRefresh() {
     _refreshTimer?.cancel();
     _refreshTimer = Timer.periodic(
@@ -82,8 +102,16 @@ class MarketController extends GetxController with WidgetsBindingObserver {
       loading.value = true;
       try {
         visible.assignAll(await repository.search(value.trim()));
+        serverOffline.value = false;
         error.value = '';
       } catch (e) {
+        serverOffline.value = true;
+        final term = value.trim().toLowerCase();
+        visible.assignAll(
+          coins.where((coin) =>
+              coin.name.toLowerCase().contains(term) ||
+              coin.symbol.toLowerCase().contains(term)).toList(),
+        );
         error.value = '$e'.replaceFirst('Exception: ', '');
       } finally {
         loading.value = false;
@@ -114,8 +142,16 @@ class MarketController extends GetxController with WidgetsBindingObserver {
       }
       page++;
       error.value = '';
+      serverOffline.value = false;
       _apply();
+      try {
+        await storage?.mergeMarketCoins(coins);
+      } catch (_) {
+        // Keep the live data if writing the offline snapshot fails.
+      }
     } catch (e) {
+      serverOffline.value = true;
+      hasMore = false;
       error.value = '$e'.replaceFirst('Exception: ', '');
     } finally {
       loading.value = false;

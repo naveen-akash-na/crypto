@@ -7,6 +7,7 @@ import '../../widgets/coinTile.dart';
 import '../../widgets/emptyWidget.dart';
 import '../../widgets/errorWidget.dart';
 import '../../widgets/loadingWidget.dart';
+import '../../widgets/offlineStatus.dart';
 import '../coinDetails/coinDetailScreen.dart';
 import '../../utils/appStrings.dart';
 
@@ -34,22 +35,29 @@ class WatchlistScreen extends StatelessWidget {
           label: AppStrings.text('common.loadingSavedCoins'),
         );
       }
-      return RefreshIndicator(
-        onRefresh: controller.refreshCoins,
-        child: ListView.separated(
-          physics: const AlwaysScrollableScrollPhysics(),
-          itemCount: controller.coins.length,
-          separatorBuilder: (_, _) => const SizedBox.shrink(),
-          itemBuilder: (context, index) {
-            final coin = controller.coins[index];
-            return CoinTile(
-              coin: coin,
-              isSaved: true,
-              onWatch: () => controller.toggle(coin.id),
-              onTap: () => Get.to(() => CoinDetailScreen(coin: coin)),
-            );
-          },
-        ),
+      return Column(
+        children: [
+          // OfflineStatus(isOffline: controller.serverOffline),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: controller.refreshCoins,
+              child: ListView.separated(
+                physics: const AlwaysScrollableScrollPhysics(),
+                itemCount: controller.coins.length,
+                separatorBuilder: (_, _) => const SizedBox.shrink(),
+                itemBuilder: (context, index) {
+                  final coin = controller.coins[index];
+                  return CoinTile(
+                    coin: coin,
+                    isSaved: true,
+                    onWatch: () => controller.toggle(coin.id),
+                    onTap: () => Get.to(() => CoinDetailScreen(coin: coin)),
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
       );
     });
   }

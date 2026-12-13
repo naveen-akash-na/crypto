@@ -36,7 +36,13 @@ class AppBindings extends Bindings {
       ),
       permanent: true,
     );
-    Get.put(MarketController(Get.find<CryptoRepository>()), permanent: true);
+    Get.put(
+      MarketController(
+        Get.find<CryptoRepository>(),
+        storage: Get.find<StorageService>(),
+      ),
+      permanent: true,
+    );
     Get.put(
       StatisticsController(Get.find<CryptoRepository>()),
       permanent: true,

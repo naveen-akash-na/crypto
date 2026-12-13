@@ -6,9 +6,10 @@ import '../repositories/cryptoRepository.dart';
 import '../utils/appStrings.dart';
 
 class CoinDetailController extends GetxController {
-  CoinDetailController(this.repository, this.coinId);
+  CoinDetailController(this.repository, this.coinId, this.symbol);
   final CryptoRepository repository;
-  final String coinId;
+  final String coinId, symbol;
+  String? _activeInterval;
   final details = <String, dynamic>{}.obs;
   final candles = <OhlcCandle>[].obs;
   final fallbackChart = const PriceChart([]).obs;
@@ -45,7 +46,7 @@ class CoinDetailController extends GetxController {
     } finally {
       loading.value = false;
     }
-    await loadChart(days.value);
+    await loadTimeframe(chartTimeframe.value);
   }
 
   Future<void> loadTimeframe(String timeframe) {
@@ -57,6 +58,13 @@ class CoinDetailController extends GetxController {
       _ => 7,
     };
     chartTimeframe.value = timeframe;
+    _activeInterval = switch (timeframe) {
+      '1H' => '1h',
+      '4H' => '4h',
+      '1W' => '1w',
+      '1Y' => '1M',
+      _ => timeframe,
+    };
     return loadChart(range);
   }
 
@@ -65,7 +73,7 @@ class CoinDetailController extends GetxController {
     days.value = range;
     chartLoading.value = true;
     try {
-      final response = await repository.ohlc(coinId, range);
+      final response = await repository.ohlc(coinId, range, interval: _activeInterval, symbol: symbol);
       if (request != _chartRequest) return;
       if (response.length < 2) {
         try {

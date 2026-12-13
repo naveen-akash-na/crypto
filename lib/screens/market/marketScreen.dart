@@ -9,6 +9,7 @@ import '../../widgets/coinTile.dart';
 import '../../widgets/emptyWidget.dart';
 import '../../widgets/errorWidget.dart';
 import '../../widgets/loadingWidget.dart';
+import '../../widgets/offlineStatus.dart';
 import '../coinDetails/coinDetailScreen.dart';
 import '../../utils/appStrings.dart';
 
@@ -78,6 +79,7 @@ class _MarketScreenState extends State<MarketScreen> {
             ),
           ),
         ),
+        // OfflineStatus(isOffline: controller.serverOffline),
         SizedBox(height: SizeConfig.spacing(5)),
         SizedBox(
           height: SizeConfig.widgetHeight(46),
@@ -103,56 +105,98 @@ class _MarketScreenState extends State<MarketScreen> {
                   MarketFilter.losers,
                 ),
               ),
-              PopupMenuButton<MarketSort>(
-                color: Appcolors.card,
-                initialValue: controller.sort.value,
-                onSelected: controller.setSort,
-                itemBuilder: (_) => [
-                  PopupMenuItem(
-                    value: MarketSort.rank,
-                    child: Text(AppStrings.text('market.sortRank')),
-                  ),
-                  PopupMenuItem(
-                    value: MarketSort.price,
-                    child: Text(AppStrings.text('market.sortPrice')),
-                  ),
-                  PopupMenuItem(
-                    value: MarketSort.marketCap,
-                    child: Text(AppStrings.text('market.sortMarketCap')),
-                  ),
-                  PopupMenuItem(
-                    value: MarketSort.volume,
-                    child: Text(AppStrings.text('market.sortVolume')),
-                  ),
-                  PopupMenuItem(
-                    value: MarketSort.change,
-                    child: Text(AppStrings.text('market.sortChange')),
-                  ),
-                ],
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: SizeConfig.spacing(12),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.sort,
-                            size: SizeConfig.icon(18),
-                            color: Appcolors.secondaryText,
+              Obx(() {
+                final selectedSort = controller.sort.value;
+                final ascending = controller.ascending.value;
+                final sortName = switch (selectedSort) {
+                  MarketSort.rank => AppStrings.text('market.sortRank'),
+                  MarketSort.price => AppStrings.text('market.sortPrice'),
+                  MarketSort.marketCap => AppStrings.text('market.sortMarketCap'),
+                  MarketSort.volume => AppStrings.text('market.sortVolume'),
+                  MarketSort.change => AppStrings.text('market.sortChange'),
+                };
+                return PopupMenuButton<MarketSort>(
+                  color: Appcolors.cardFor(context),
+                  surfaceTintColor: Colors.transparent,
+                  onSelected: controller.setSort,
+                  itemBuilder: (_) => [
+                    for (final entry in <MarketSort, String>{
+                      MarketSort.rank: AppStrings.text('market.sortRank'),
+                      MarketSort.price: AppStrings.text('market.sortPrice'),
+                      MarketSort.marketCap: AppStrings.text('market.sortMarketCap'),
+                      MarketSort.volume: AppStrings.text('market.sortVolume'),
+                      MarketSort.change: AppStrings.text('market.sortChange'),
+                    }.entries)
+                      PopupMenuItem<MarketSort>(
+                        value: entry.key,
+                        padding: EdgeInsets.all(SizeConfig.spacing(4)),
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: SizeConfig.spacing(10),
+                            vertical: SizeConfig.spacing(8),
                           ),
-                          Text(
-                            '  ${AppStrings.text('market.sort')}',
-                            style: TextStyle(color: Appcolors.primaryText),
+                          decoration: BoxDecoration(
+                            color: selectedSort == entry.key
+                                ? Appcolors.appTheme.withValues(alpha: .14)
+                                : Colors.transparent,
+                            borderRadius:
+                                BorderRadius.circular(SizeConfig.ui(8)),
                           ),
-                        ],
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  entry.value,
+                                  style: TextStyle(
+                                    color: selectedSort == entry.key
+                                        ? Appcolors.appTheme
+                                        : Appcolors.primaryTextFor(context),
+                                  ),
+                                ),
+                              ),
+                              if (selectedSort == entry.key)
+                                Icon(
+                                  Icons.check_rounded,
+                                  size: SizeConfig.icon(18),
+                                  color: Appcolors.appTheme,
+                                ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
                   ],
-                ),
-              ),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: SizeConfig.spacing(12),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.sort,
+                          size: SizeConfig.icon(18),
+                          color: Appcolors.appTheme,
+                        ),
+                        SizedBox(width: SizeConfig.spacing(5)),
+                        Text(
+                          '${AppStrings.text('market.sort')}: $sortName',
+                          style: TextStyle(
+                            color: Appcolors.primaryTextFor(context),
+                          ),
+                        ),
+                        SizedBox(width: SizeConfig.spacing(4)),
+                        Icon(
+                          ascending
+                              ? Icons.arrow_upward_rounded
+                              : Icons.arrow_downward_rounded,
+                          size: SizeConfig.icon(16),
+                          color: Appcolors.secondaryTextFor(context),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
             ],
           ),
         ),

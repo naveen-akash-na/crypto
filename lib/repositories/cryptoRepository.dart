@@ -43,8 +43,8 @@ class CryptoRepository {
     );
   }
 
-  Future<List<OhlcCandle>> ohlc(String id, int days) async =>
-      parseOhlcCandles(await api.ohlc(id, days));
+  Future<List<OhlcCandle>> ohlc(String id, int days, {String? interval, String? symbol}) async =>
+      parseOhlcCandles(await api.ohlc(id, days, interval: interval, symbol: symbol));
 
   void cancelChart() => api.cancelChart();
 

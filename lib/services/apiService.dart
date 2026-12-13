@@ -55,18 +55,21 @@ class ApiService {
     return _chartRequest('/chart', id, days);
   }
 
-  Future<dynamic> ohlc(String id, int days) async {
-    return _chartRequest('/ohlc', id, days);
+  Future<dynamic> ohlc(String id, int days, {String? interval, String? symbol}) {
+    return _chartRequest('/ohlc', id, days, interval: interval, symbol: symbol);
   }
 
-  Future<dynamic> _chartRequest(String route, String id, int days) async {
+  Future<dynamic> _chartRequest(String route, String id, int days, {String? interval, String? symbol}) async {
     _activeChartRequest?.cancel('Chart range changed');
     final token = CancelToken();
     _activeChartRequest = token;
+    final queryParameters = <String, dynamic>{'days': days};
+    if (interval != null) queryParameters['interval'] = interval;
+    if (symbol != null) queryParameters['symbol'] = symbol;
     try {
       final response = await dio.get<dynamic>(
         '/api/coins/$id$route',
-        queryParameters: {'days': days},
+        queryParameters: queryParameters,
         cancelToken: token,
       );
       _recordProvider(response);

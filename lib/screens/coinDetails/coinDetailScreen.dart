@@ -31,7 +31,7 @@ class _CoinDetailScreenState extends State<CoinDetailScreen> {
   void initState() {
     super.initState();
     controller = Get.put(
-      CoinDetailController(Get.find(), widget.coin.id),
+      CoinDetailController(Get.find(), widget.coin.id, widget.coin.symbol),
       tag: widget.coin.id,
     );
   }
@@ -335,9 +335,9 @@ class _CoinDetailScreenState extends State<CoinDetailScreen> {
       ? (value['usd'] as num).toDouble()
       : null;
   String _currencyText(dynamic value) =>
-      _currency(value) == null ? 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â' : priceText(_currency(value)!);
+      _currency(value) == null ? 'ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â' : priceText(_currency(value)!);
   String _supply(dynamic value, String symbol) =>
-      value is num ? '${compactNumber(value, prefix: '')} $symbol' : 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â';
+      value is num ? '${compactNumber(value, prefix: '')} $symbol' : 'ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â';
   String _plainText(String text) => text
       .replaceAll(RegExp(r'<[^>]*>'), ' ')
       .replaceAll(RegExp(r'\s+'), ' ')

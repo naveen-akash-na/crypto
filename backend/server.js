@@ -25,6 +25,10 @@ const coinPaprika = axios.create({
   timeout: 12000,
 });
 
+const binance = axios.create({
+  baseURL: process.env.BINANCE_BASE_URL || 'https://api.binance.com',
+  timeout: 12000,
+});
 const geckoIdsByPaprikaId = {
   'btc-bitcoin': 'bitcoin',
   'eth-ethereum': 'ethereum',
@@ -240,6 +244,16 @@ async function paprikaOhlc(id) {
     .map((row) => [Date.parse(row.time_open), row.open, row.high, row.low, row.close]);
 }
 
+async function binanceOhlc(symbol, interval) {
+  const { data } = await binance.get('/api/v3/klines', {
+    params: { symbol: `${symbol}USDT`, interval, limit: 500 },
+  });
+  if (!Array.isArray(data)) throw new Error('Invalid Binance candle response.');
+  return data
+    .filter((row) => Array.isArray(row) && row.length >= 5)
+    .map((row) => [Number(row[0]), Number(row[1]), Number(row[2]), Number(row[3]), Number(row[4])])
+    .filter((row) => row.every(Number.isFinite));
+}
 app.get('/api/health', (_req, res) => ok(res, {
   status: 'ok',
   upstreamKeyConfigured: hasCoinGeckoKey,
@@ -299,6 +313,19 @@ app.get('/api/coins/:id/chart', async (req, res, next) => {
 app.get('/api/coins/:id/ohlc', async (req, res, next) => {
   const days = String(req.query.days || '7');
   if (!/^[a-z0-9-]+$/i.test(req.params.id) || !['1', '7', '30', '90', '365'].includes(days)) return res.status(400).json({ data: null, error: 'Invalid coin ID or OHLC range.' });
+  const interval = String(req.query.interval || '');
+  const symbol = String(req.query.symbol || '').toUpperCase();
+  if (interval) {
+    if (!new Set(['1m', '5m', '15m', '1h', '4h', '1w', '1M']).has(interval) || !/^[A-Z0-9]{2,20}$/.test(symbol)) {
+      return res.status(400).json({ data: null, error: 'Invalid timeframe or symbol.' });
+    }
+    try {
+      const rows = await cached(`binance:${symbol}USDT:${interval}`, () => binanceOhlc(symbol, interval), 15);
+      if (rows.length > 1) return ok(res, rows, 'binance');
+    } catch (_) {
+      // Fall back to the configured broad-market providers below.
+    }
+  }
   try {
     const result = await cached(
       `ohlc:${req.params.id}:${days}`,
@@ -324,7 +351,7 @@ app.get('/api/market/global', async (_req, res, next) => {
 });
 app.get('/api/search', async (req, res, next) => {
   const query = String(req.query.q || '').trim();
-  if (query.length < 1 || query.length > 100) return res.status(400).json({ data: null, error: 'Search query must contain 1–100 characters.' });
+  if (query.length < 1 || query.length > 100) return res.status(400).json({ data: null, error: 'Search query must contain 1â€“100 characters.' });
   try {
     const result = await cached(
       `search:${query.toLowerCase()}`,

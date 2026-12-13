@@ -13,6 +13,7 @@ class WatchlistController extends GetxController {
   final coins = <Coin>[].obs;
   final loading = false.obs;
   final error = ''.obs;
+  final serverOffline = false.obs;
 
   @override
   void onInit() {
@@ -22,6 +23,12 @@ class WatchlistController extends GetxController {
 
   Future<void> restore() async {
     ids.assignAll(await storage.loadWatchlist());
+    try {
+      final cached = await storage.loadMarketCoins();
+      coins.assignAll(cached.where((coin) => ids.contains(coin.id)));
+    } catch (_) {
+      // Continue with the saved IDs if the cached market snapshot is invalid.
+    }
     await refreshCoins();
   }
 
@@ -42,13 +49,26 @@ class WatchlistController extends GetxController {
     if (ids.isEmpty) {
       coins.clear();
       error.value = '';
+      serverOffline.value = false;
       return;
     }
     loading.value = true;
     try {
-      coins.assignAll(await repository.coins(ids: ids.toList()));
+      final response = await repository.coins(ids: ids.toList());
+      coins.assignAll(response);
+      serverOffline.value = false;
       error.value = '';
+      try {
+        await storage.mergeMarketCoins(response);
+      } catch (_) {
+        // Keep live watchlist data if local persistence fails.
+      }
     } catch (e) {
+      serverOffline.value = true;
+      if (coins.isEmpty) {
+        final cached = await storage.loadMarketCoins();
+        coins.assignAll(cached.where((coin) => ids.contains(coin.id)));
+      }
       error.value = '$e'.replaceFirst('Exception: ', '');
     } finally {
       loading.value = false;
